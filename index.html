@@ -29,7 +29,10 @@ body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica 
 .top{display:flex;gap:8px;align-items:center}
 .pill{position:relative;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;font-family:inherit;font-size:14px;font-weight:600;color:#fff;white-space:nowrap}
 .pill select{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}
-.rate{margin-left:auto;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rate{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap;margin-top:4px;padding:4px 0;cursor:pointer}
+.top{flex-wrap:nowrap}.top .pill{flex:1 1 auto;justify-content:center;padding:0 10px}
+#discPill.on{background:rgba(124,240,200,.3);border-color:rgba(124,240,200,.7)}
+.sum .d{color:#7cf0c8;font-weight:600}
 .dot{width:7px;height:7px;border-radius:50%;background:#888}.dot.live{background:#7cf0c8}
 
 .screen{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;padding:0 6px;min-height:0}
@@ -54,9 +57,9 @@ body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica 
 <main class="app">
   <div class="top">
     <label class="pill glass"><span id="provTxt">ON 13%</span> ▾<select id="prov" aria-label="Província"></select></label>
-    <label class="pill glass"><span id="tipTxt">Sem gorjeta</span> ▾<select id="tip" aria-label="Gorjeta">
+    <label class="pill glass" id="discPill"><span id="discTxt">Desconto</span> ▾<select id="disc" aria-label="Desconto"></select></label>
+    <label class="pill glass"><span id="tipTxt">Gorjeta</span> ▾<select id="tip" aria-label="Gorjeta">
       <option value="0">Sem gorjeta</option><option value="15">Gorjeta 15%</option><option value="18">Gorjeta 18%</option><option value="20">Gorjeta 20%</option></select></label>
-    <div class="rate" id="rateBtn"><span class="dot" id="dot"></span><span id="rateTxt">…</span></div>
   </div>
 
   <section class="screen">
@@ -64,6 +67,7 @@ body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica 
     <div class="sum" id="sum">C$ 0,00 + <b>C$ 0,00</b> imposto</div>
     <div class="total" id="total">C$ 0,00</div>
     <div class="conv" id="conv">R$ —</div>
+    <div class="rate" id="rateBtn"><span class="dot" id="dot"></span><span id="rateTxt">…</span></div>
   </section>
 
   <section class="pad glass" id="pad">
@@ -106,6 +110,9 @@ $('prov').innerHTML=P.map(p=>`<option value="${p.c}">${p.c} · ${pct(p.r)} — $
 $('prov').value=st.prov;
 $('prov').addEventListener('change',e=>{st.prov=e.target.value;store.set('prov',st.prov);render()});
 $('tip').addEventListener('change',e=>{st.tip=+e.target.value;render()});
+st.disc=0;
+$('disc').innerHTML='<option value="0">Sem desconto</option>'+[5,10,15,20,25,30,35,40,45,50,60,70,75,80,90].map(d=>`<option value="${d}">${d}% off</option>`).join('');
+$('disc').addEventListener('change',e=>{st.disc=+e.target.value;render()});
 
 function press(k){
   let s=st.expr; const isOp=/[+\-×]/, last=s.slice(-1), seg=s.split(/[+\-×]/).pop();
@@ -126,11 +133,15 @@ document.addEventListener('keydown',e=>{
 
 function render(){
   const p=P.find(x=>x.c===st.prov);
-  const base=evalExpr(st.expr), tax=base*p.r/100, tip=base*st.tip/100, total=base+tax+tip;
+  const base=evalExpr(st.expr), off=base*st.disc/100, net=base-off;
+  const tax=net*p.r/100, tip=net*st.tip/100, total=net+tax+tip;
   $('provTxt').textContent=`${p.c} ${pct(p.r)}`;
-  $('tipTxt').textContent=st.tip?`Gorjeta ${st.tip}%`:'Sem gorjeta';
+  $('tipTxt').textContent=st.tip?`Gorjeta ${st.tip}%`:'Gorjeta';
+  $('discTxt').textContent=st.disc?`−${st.disc}%`:'Desconto';
+  $('discPill').classList.toggle('on',!!st.disc);
   $('expr').textContent=st.expr?st.expr.replace(/([+\-×])/g,' $1 ').replace(/-/g,'−'):' ';
-  $('sum').innerHTML=`${cad(base)} + <b>${cad(tax)}</b> imposto`+(st.tip?` + ${cad(tip)} gorjeta`:'');
+  $('sum').innerHTML=(st.disc?`${cad(base)} − <span class="d">${cad(off)} desconto</span><br>= ${cad(net)}`:cad(base))
+    +` + <b>${cad(tax)}</b> imposto`+(st.tip?` + ${cad(tip)} gorjeta`:'');
   $('total').textContent=cad(total);
   $('conv').innerHTML=st.brl?`<b>${money(total*st.brl,'BRL')}</b> · US$ ${(total*st.usd).toFixed(2).replace('.',',')}`:'R$ — sem cotação';
   $('rateTxt').textContent=st.brl?`C$1 = R$ ${st.brl.toFixed(2).replace('.',',')}`:'sem cotação';
