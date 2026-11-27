@@ -33,6 +33,41 @@ body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica 
 .top{flex-wrap:nowrap}.top .pill{flex:1 1 auto;justify-content:center;padding:0 10px}
 #discPill.on{background:rgba(124,240,200,.3);border-color:rgba(124,240,200,.7)}
 .sum .d{color:#7cf0c8;font-weight:600}
+.trip{align-self:stretch;display:flex;gap:8px;margin-bottom:auto;padding-top:4px}
+.chip{flex:1;height:40px;border-radius:20px;color:#fff;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;cursor:pointer}
+.chip.save{flex:0 0 auto;background:rgba(124,240,200,.28);border-color:rgba(124,240,200,.6)}
+.chip.ok{background:rgba(124,240,200,.6)}
+.chip.over{border-color:#ff8080;background:rgba(255,90,90,.3)}
+.sheet{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 40px) 10px calc(env(safe-area-inset-bottom) + 10px);animation:fade .2s}
+.sheet[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.panel{width:100%;max-width:460px;max-height:100%;overflow-y:auto;border-radius:30px;padding:18px;display:grid;gap:12px;
+  background:linear-gradient(145deg,rgba(40,40,70,.92),rgba(20,20,40,.95));-webkit-user-select:none}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:22px}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:rgba(0,0,0,.25);border-radius:18px;padding:12px;display:grid}
+.stats b{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats small{color:var(--sub);font-size:12px}
+.neg{color:#ff8080}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#7cf0c8;border-radius:4px;transition:width .3s}
+.bar i.over{background:#ff6b6b}
+.budget{display:grid;gap:6px;font-size:13px;color:var(--sub)}
+.panel input{background:rgba(0,0,0,.3);border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;-webkit-user-select:text;user-select:text;width:100%}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:rgba(255,255,255,.07);border-radius:16px;padding:8px 8px 8px 10px}
+.item input{padding:6px 8px;background:transparent;border-color:transparent}
+.item input:focus{border-color:var(--line);background:rgba(0,0,0,.3)}
+.item .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.item .v small{display:block;color:var(--sub);font-weight:400;font-size:11px}
+.item .del{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,90,90,.25);color:#fff}
+.empty{color:var(--sub);text-align:center;padding:14px;font-size:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:14px;font-weight:600}
+.actions .danger{background:rgba(255,90,90,.22)}
 .dot{width:7px;height:7px;border-radius:50%;background:#888}.dot.live{background:#7cf0c8}
 
 .screen{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;padding:0 6px;min-height:0}
@@ -63,6 +98,10 @@ body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica 
   </div>
 
   <section class="screen">
+    <div class="trip">
+      <button class="chip glass" id="tripBtn">Viagem · C$ 0,00</button>
+      <button class="chip glass save" id="saveBtn">+ Salvar compra</button>
+    </div>
     <div class="expr" id="expr">&nbsp;</div>
     <div class="sum" id="sum">C$ 0,00 + <b>C$ 0,00</b> imposto</div>
     <div class="total" id="total">C$ 0,00</div>
@@ -78,6 +117,23 @@ body{font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica 
     <button class="k" data-k="0" style="grid-column:span 2">0</button><button class="k" data-k=",">,</button>
   </section>
 </main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel glass">
+    <div class="ph"><h2>Gastos da viagem</h2><button class="x" id="closeSheet" aria-label="Fechar">✕</button></div>
+    <div class="stats">
+      <div><small>Total gasto</small><b id="tTotal">C$ 0,00</b><small id="tBrl">R$ 0,00</small></div>
+      <div><small>Resta do orçamento</small><b id="tLeft">—</b><small id="tCount">0 compras</small></div>
+    </div>
+    <div class="bar"><i id="tBar"></i></div>
+    <label class="budget">Orçamento (C$)<input id="budget" inputmode="decimal" placeholder="Ex: 1500"></label>
+    <div class="list" id="list"></div>
+    <div class="actions">
+      <button id="copyTrip">Copiar resumo</button>
+      <button id="clearTrip" class="danger">Apagar tudo</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -143,6 +199,7 @@ function render(){
   $('sum').innerHTML=(st.disc?`${cad(base)} − <span class="d">${cad(off)} desconto</span><br>= ${cad(net)}`:cad(base))
     +` + <b>${cad(tax)}</b> imposto`+(st.tip?` + ${cad(tip)} gorjeta`:'');
   $('total').textContent=cad(total);
+  st.cur={total,prov:p.c};
   $('conv').innerHTML=st.brl?`<b>${money(total*st.brl,'BRL')}</b> · US$ ${(total*st.usd).toFixed(2).replace('.',',')}`:'R$ — sem cotação';
   $('rateTxt').textContent=st.brl?`C$1 = R$ ${st.brl.toFixed(2).replace('.',',')}`:'sem cotação';
 }
@@ -158,7 +215,66 @@ async function getRate(){
   store.set('rate',{brl:st.brl,usd:st.usd});$('dot').className='dot live';render();
 }
 $('rateBtn').addEventListener('click',getRate);
-render();getRate();setInterval(getRate,60000);
+
+/* ---- Gastos da viagem (salvo no aparelho) ---- */
+let trip=store.get('trip',[]), budget=store.get('budget',0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveTrip=()=>{store.set('trip',trip);store.set('budget',budget)};
+function tripTotals(){
+  const cadT=trip.reduce((a,i)=>a+i.cad,0);
+  const brlT=trip.reduce((a,i)=>a+(i.brl!=null?i.brl:(st.brl?i.cad*st.brl:0)),0);
+  return {cadT,brlT};
+}
+function renderTrip(){
+  const {cadT,brlT}=tripTotals(), left=budget-cadT;
+  $('tripBtn').textContent= budget? `Viagem · resta ${cad(left)}` : `Viagem · ${cad(cadT)}`;
+  $('tripBtn').classList.toggle('over',!!budget&&left<0);
+  $('tTotal').textContent=cad(cadT);
+  $('tBrl').textContent=money(brlT,'BRL');
+  $('tLeft').textContent=budget?cad(left):'Sem orçamento';
+  $('tLeft').classList.toggle('neg',!!budget&&left<0);
+  $('tCount').textContent=trip.length+(trip.length===1?' compra':' compras');
+  const pc=budget?Math.min(100,cadT/budget*100):0;
+  $('tBar').style.width=pc+'%';$('tBar').classList.toggle('over',!!budget&&left<0);
+  if(document.activeElement!==$('budget'))$('budget').value=budget?String(budget).replace('.',','):'';
+  $('list').innerHTML=trip.length?trip.slice().reverse().map(i=>{
+    const d=new Date(i.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    return `<div class="item" data-id="${esc(i.id)}"><input value="${esc(i.n)}" aria-label="Nome da compra">
+      <div class="v">${esc(cad(i.cad))}<small>${esc(d)} · ${esc(i.prov)}${i.brl!=null?' · '+esc(money(i.brl,'BRL')):''}</small></div>
+      <button class="del" aria-label="Apagar">✕</button></div>`}).join('')
+    :'<div class="empty">Nenhuma compra salva ainda. Faça a conta e toque em "+ Salvar compra".</div>';
+}
+$('saveBtn').addEventListener('click',()=>{
+  const c=st.cur; if(!c||c.total<=0)return;
+  const rate=st.brl;
+  trip.push({id:String(Date.now()),n:'Compra '+(trip.length+1),cad:Math.round(c.total*100)/100,brl:rate?Math.round(c.total*rate*100)/100:null,prov:c.prov,d:Date.now()});
+  saveTrip();renderTrip();
+  const b=$('saveBtn');b.textContent='Salvo ✓';b.classList.add('ok');
+  setTimeout(()=>{b.textContent='+ Salvar compra';b.classList.remove('ok')},1200);
+  st.expr='';render();
+});
+$('tripBtn').addEventListener('click',()=>{renderTrip();$('sheet').hidden=false});
+$('closeSheet').addEventListener('click',()=>{$('sheet').hidden=true});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').hidden=true});
+$('budget').addEventListener('input',e=>{budget=parseFloat(e.target.value.replace(/\./g,'').replace(',','.'))||0;saveTrip();renderTrip()});
+$('list').addEventListener('input',e=>{const it=e.target.closest('.item');if(!it)return;const o=trip.find(x=>x.id===it.dataset.id);if(o){o.n=e.target.value;saveTrip()}});
+$('list').addEventListener('click',e=>{if(!e.target.closest('.del'))return;const id=e.target.closest('.item').dataset.id;trip=trip.filter(x=>x.id!==id);saveTrip();renderTrip()});
+let armed=null;
+$('clearTrip').addEventListener('click',()=>{
+  const b=$('clearTrip');
+  if(!armed){b.textContent='Toque de novo pra apagar';armed=setTimeout(()=>{b.textContent='Apagar tudo';armed=null},3000);return}
+  clearTimeout(armed);armed=null;b.textContent='Apagar tudo';trip=[];saveTrip();renderTrip();
+});
+$('copyTrip').addEventListener('click',async()=>{
+  const {cadT,brlT}=tripTotals();
+  const txt=['Gastos da viagem 🇨🇦',...trip.map(i=>`${new Date(i.d).toLocaleDateString('pt-BR')} - ${i.n}: ${cad(i.cad)}${i.brl!=null?' ('+money(i.brl,'BRL')+')':''}`),
+    `Total: ${cad(cadT)} (${money(brlT,'BRL')})`,budget?`Orçamento: ${cad(budget)} · Resta: ${cad(budget-cadT)}`:''].filter(Boolean).join('\n');
+  const b=$('copyTrip');
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copiado ✓'}catch(e){b.textContent='Não deu pra copiar'}
+  setTimeout(()=>b.textContent='Copiar resumo',1500);
+});
+
+render();renderTrip();getRate();setInterval(getRate,60000);
 }
 </script>
 </body>
